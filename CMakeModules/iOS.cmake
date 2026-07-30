@@ -142,11 +142,16 @@ function(scp_configure_ios_bundle target)
         )
     else()
         # Physical device: must be signed. Xcode manages the provisioning
-        # profile automatically once a DEVELOPMENT_TEAM is set.
+        # profile automatically once a DEVELOPMENT_TEAM is set. Provide your team
+        # with -DSCP_DEV_TEAM=XXXXXXXXXX (or set it once in Xcode's Signing tab).
         set_target_properties(${target} PROPERTIES
             XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development"
             XCODE_ATTRIBUTE_CODE_SIGN_STYLE "Automatic"
         )
+        if(SCP_DEV_TEAM)
+            set_target_properties(${target} PROPERTIES
+                XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "${SCP_DEV_TEAM}")
+        endif()
     endif()
 
     # SDL provides main() on iOS via its UIKit entry point (libSDL2main).
