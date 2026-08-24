@@ -1570,6 +1570,15 @@ void winmain::RenderMobileMenu()
 		if (ImGui::Button(TouchControls::ShowOverlay ? "Hide Control Hints" : "Show Control Hints", btn))
 			TouchControls::ShowOverlay ^= true;
 
+		ImGui::Separator();
+
+		if (ImGui::Button("Exit Game", btn))
+		{
+			SDL_Event event{SDL_QUIT};
+			SDL_PushEvent(&event);
+			ImGui::CloseCurrentPopup();
+		}
+
 		ImGui::EndPopup();
 	}
 }
