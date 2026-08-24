@@ -1570,28 +1570,6 @@ void winmain::RenderMobileMenu()
 		if (ImGui::Button(TouchControls::ShowOverlay ? "Hide Control Hints" : "Show Control Hints", btn))
 			TouchControls::ShowOverlay ^= true;
 
-		auto currentLanguage = translations::GetCurrentLanguage();
-		char langBuf[64];
-		snprintf(langBuf, sizeof(langBuf), "Language: %s", currentLanguage ? currentLanguage->DisplayName : "English");
-		if (ImGui::Button(langBuf, btn))
-		{
-			// Cycle to next language
-			int currentIdx = 0;
-			int totalLangs = static_cast<int>(Lang::Max);
-			for (int i = 0; i < totalLangs; i++)
-			{
-				if (translations::Languages[i].Language == currentLanguage->Language)
-				{
-					currentIdx = i;
-					break;
-				}
-			}
-			int nextIdx = (currentIdx + 1) % totalLangs;
-			translations::SetCurrentLanguage(translations::Languages[nextIdx].ShortName);
-			Restart();
-			ImGui::CloseCurrentPopup();
-		}
-
 		ImGui::EndPopup();
 	}
 }

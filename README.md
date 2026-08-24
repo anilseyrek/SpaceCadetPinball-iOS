@@ -182,7 +182,7 @@ xcrun simctl get_app_container booted com.example.spacecadetpinball data # setti
 
 - **Touch Controls**: Left / Right flipper zones on lower playfield, Plunger on upper center, and Touch Nudge on upper left/right corners.
 - **Haptic Feedback**: Subtle cabinet-like haptic feedback for flipper flips, plunger release, and table nudges.
-- **Mobile Menu**: Tap the top-left logo tile to open the mobile menu for game controls, high scores, player count (1–4), sound/music volume sliders, tilt/touch nudge settings, and language selection.
+- **Mobile Menu**: Tap the top-left logo tile to open the mobile menu for game controls, high scores, player count (1–4), sound/music volume sliders, and tilt/touch nudge settings.
 - **Motion Nudge**: Shove the device to tilt nudge via CoreMotion accelerometer.
 - **Background Starfield**: Procedural deep-space backdrop that dynamically fills various device aspect ratios.
 
