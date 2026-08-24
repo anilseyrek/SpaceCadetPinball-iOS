@@ -123,7 +123,7 @@ optionsStruct options::Options
 	{"Sounds", true},
 	{"Music", true},
 	{"Haptics", true},
-	{"Touch Nudge", true},
+	{"Touch Nudge", false},
 	{"FullScreen", false},
 	{"Players", 1},
 	{"Screen Resolution", -1},

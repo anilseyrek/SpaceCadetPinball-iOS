@@ -40,7 +40,7 @@ TPlunger::TPlunger(TPinballTable* table, int groupIndex) : TCollisionComponent(t
 	Elasticity = 0.5f;
 	Smoothness = 0.5f;
 	
-	PullbackDelay = 0.15f;
+	PullbackDelay = 0.025f;
 	float* floatArr = loader::query_float_attribute(groupIndex, 0, 601);
 	table->PlungerPosition = {floatArr[0], floatArr[1]};
 }
@@ -144,7 +144,7 @@ int TPlunger::Message(MessageCode code, float value)
 			PullbackTimer_ = 0;
 			loader::play_sound(SoundIndexP2, this, "TPlunger3");
 			SpriteSet(0);
-			timer::set(PullbackDelay, this, ReleasedTimer);
+			timer::set(0.08f, this, ReleasedTimer);
 		}
 		break;
 	case MessageCode::Reset:
