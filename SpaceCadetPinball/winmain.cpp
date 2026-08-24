@@ -14,6 +14,7 @@
 #include "TouchControls.h"
 #include "MotionNudge.h"
 #include "Background.h"
+#include "Haptics.h"
 
 constexpr const char* winmain::Version;
 
@@ -243,6 +244,9 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		if (!midi::music_init(mixOpened, Options.MusicVolume))
 			Options.Music = false;
 
+		haptics::Init();
+		haptics::SetEnabled(Options.Haptics);
+
 		if (pb::init())
 		{
 			std::string message = "The .dat file is missing.\n"
@@ -314,6 +318,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 	Background::Destroy();
 	MotionNudge::Shutdown();
+	haptics::Shutdown();
 	SDL_free(basePath);
 	SDL_free(prefPath);
 	SDL_DestroyRenderer(renderer);
@@ -966,6 +971,13 @@ int winmain::event_handler(const SDL_Event* event)
 		// normal shutdown path never runs. Flush settings/high scores here.
 		TouchControls::ReleaseAll();
 		options::SaveToDisk();
+		Sound::Deactivate();
+		midi::music_stop();
+		break;
+	case SDL_APP_DIDENTERFOREGROUND:
+		Sound::Activate();
+		if (Options.Music && !single_step)
+			midi::music_play();
 		break;
 	case SDL_KEYUP:
 		pb::InputUp({InputTypes::Keyboard, event->key.keysym.sym});
@@ -1489,6 +1501,13 @@ void winmain::RenderMobileMenu()
 			options::toggle(Menu1::Sounds);
 		if (ImGui::Button(Options.Music ? "Music: On" : "Music: Off", btn))
 			options::toggle(Menu1::Music);
+#if SCP_PLATFORM_IOS
+		if (ImGui::Button(Options.Haptics ? "Haptics: On" : "Haptics: Off", btn))
+		{
+			Options.Haptics ^= true;
+			haptics::SetEnabled(Options.Haptics);
+		}
+#endif
 		if (ImGui::Button(TouchControls::ShowOverlay ? "Hide Control Hints" : "Show Control Hints", btn))
 			TouchControls::ShowOverlay ^= true;
 		if (MotionNudge::Available())

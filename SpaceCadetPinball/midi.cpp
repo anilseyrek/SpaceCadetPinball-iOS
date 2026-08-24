@@ -70,6 +70,28 @@ int midi::music_init(bool mixOpen, int volume)
 	IsPlaying = false;
 	track1 = track2 = track3 = nullptr;
 
+	if (!MixOpen)
+		return 0;
+
+	// Check if a timidity configuration exists and configure SDL_mixer
+	std::string timidityPath = pb::make_path_name("timidity.cfg");
+	FILE* timidityFile = fopenu(timidityPath.c_str(), "r");
+	if (timidityFile)
+	{
+		fclose(timidityFile);
+		Mix_SetTimidityCfg(timidityPath.c_str());
+	}
+	else
+	{
+		std::string subPath = pb::make_path_name(std::string("timidity") + PathSeparator + "timidity.cfg");
+		timidityFile = fopenu(subPath.c_str(), "r");
+		if (timidityFile)
+		{
+			fclose(timidityFile);
+			Mix_SetTimidityCfg(subPath.c_str());
+		}
+	}
+
 	if (pb::FullTiltMode)
 	{
 		track1 = load_track("TABA1");

@@ -4,6 +4,7 @@
 #include "options.h"
 #include "pb.h"
 #include "fullscrn.h"
+#include "Haptics.h"
 
 namespace
 {
@@ -48,9 +49,17 @@ namespace
 		if (gi.Type == InputTypes::None)
 			return;
 		if (down)
+		{
 			pb::InputDown(gi);
+			if (binding == GameBindings::LeftFlipper || binding == GameBindings::RightFlipper)
+				haptics::Flipper();
+		}
 		else
+		{
 			pb::InputUp(gi);
+			if (binding == GameBindings::Plunger)
+				haptics::Plunger();
+		}
 	}
 }
 
@@ -121,7 +130,11 @@ void TouchControls::HandleFingerEvent(const SDL_Event* event)
 void TouchControls::ReleaseAll()
 {
 	for (auto& kv : ActiveFingers)
-		SendInput(kv.second, false);
+	{
+		const GameInput& gi = options::Options.Key[~kv.second].Inputs[0];
+		if (gi.Type != InputTypes::None)
+			pb::InputUp(gi);
+	}
 	ActiveFingers.clear();
 }
 

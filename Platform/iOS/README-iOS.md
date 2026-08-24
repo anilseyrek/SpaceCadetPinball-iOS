@@ -11,6 +11,8 @@ Table loads, ball launches, flippers/plunger/nudge respond, scoring works.
 | Area | Change |
 | --- | --- |
 | **Touch controls** | New `SpaceCadetPinball/TouchControls.{h,cpp}` maps finger zones to the game's existing bindings and feeds them through `pb::InputDown/Up`. Wired into the SDL event loop in `winmain.cpp`. Multitouch (both flippers at once) and slide-across re-triggering. |
+| **Haptics** | Native iOS haptic feedback in `Platform/iOS/Haptics.{h,mm}` triggered on flipper press, plunger release, and accelerometer tilt nudge. |
+| **MIDI background music** | Bundled Timidity config + FreePats GM sound set in `game_resources/timidity/` enabled through SDL2_mixer. |
 | **Portrait relayout** | The native landscape layout (tall table + score panel on its right) is reflowed for portrait: the score panel is cut in half and its two halves sit side-by-side as a horizontal strip **above** a full-width table. Implemented in `fullscrn.cpp` (`ComputeMobileLayout`, piecewise `GetScreenRectFromPinballRect`) and `render.cpp` (`PresentVScreen`), so both the bitmap blit and the ImGui score/message text follow the same transform. |
 | **Mobile menu** | The desktop menu bar (Game/Options/Help) is replaced on iOS by a popup (New Game, Launch Ball, Pause/Resume, Sound, Music, control-hint toggle) in `winmain::RenderMobileMenu`, opened by **tapping the logo tile**. |
 | **Space backdrop** | `Background.{h,cpp}` generates a deep-space backdrop at runtime (navy gradient + soft nebula glows + a stable starfield) sized to the screen, filling the letterboxed area around the table and score panel. Resolution-independent, no bundled asset; regenerates on size change. |
@@ -97,9 +99,6 @@ SCP_DEV_TEAM=XXXXXXXXXX Platform/iOS/build-ios.sh device Release
 
 ## Known follow-ups
 
-- **MIDI music**: SDL2_mixer is built with Timidity but without an instrument
-  set, so background music may be silent on first build. WAV sound effects work.
-  A soundfont/Timidity config can be bundled later.
 - **Aspect ratio**: the table is 4:3; on tall phones it is letterboxed. Zone
   constants may want tuning per device — adjust in `TouchControls.cpp`.
 - The SDL / SDL_mixer FetchContent versions are pinned to known-good releases;

@@ -83,6 +83,7 @@ input, which is why the port is small and stays mergeable with upstream.
 | --- | --- |
 | `SpaceCadetPinball/TouchControls.{h,cpp}` | Touch zones → `pb::InputDown/Up` |
 | `SpaceCadetPinball/Background.{h,cpp}` | Procedural starfield, planets, edge dissolves |
+| `Platform/iOS/Haptics.{h,mm}` | Native iOS haptic feedback for flippers, plunger, nudge |
 | `CMakeModules/iOS.cmake` | SDL2 + SDL2_mixer via FetchContent, `.app` packaging, signing |
 | `Platform/iOS/` | `Info.plist.in`, launch screen, icon catalog, build + asset scripts |
 
@@ -183,7 +184,6 @@ xcrun simctl get_app_container booted com.example.spacecadetpinball data # setti
   so there is no way to nudge on a device without one (or in the Simulator).
 - **No high-score viewer** — the table only appears at game over.
 - **Player count is fixed at 1**; the engine supports 1–4.
-- **MIDI music is silent** — SDL2_mixer builds with Timidity but no instrument set.
 - No language selection, volume sliders, or demo mode in the mobile menu.
 
 Upstream's original documentation is kept at [README-upstream.md](README-upstream.md).
@@ -200,5 +200,6 @@ yourself, for your own use.
 - Engine: [k4zmu2a/SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball) (MIT), by Andrey Muzychenko
 - Original game: Cinematronics and Maxis, published by Microsoft
 - [SDL2](https://libsdl.org) (zlib) and [Dear ImGui](https://github.com/ocornut/imgui) (MIT)
+- MIDI Instruments: [FreePats](http://freepats.zenvoid.org/) General MIDI sound set (GPLv2 with exception)
 
 Non-commercial hobby project. Not affiliated with Microsoft.

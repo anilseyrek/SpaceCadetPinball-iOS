@@ -263,6 +263,7 @@ struct optionsStruct
 	ControlOption Key[~GameBindings::Max];
 	BoolOption Sounds;
 	BoolOption Music;
+	BoolOption Haptics;
 	BoolOption FullScreen;
 	IntOption Players;
 	IntOption Resolution;
