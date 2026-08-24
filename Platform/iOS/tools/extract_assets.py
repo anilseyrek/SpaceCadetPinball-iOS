@@ -20,7 +20,7 @@ import urllib.request
 
 BASE = "https://raw.githubusercontent.com/alula/SpaceCadetPinball/gh-pages"
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.abspath(os.path.join(HERE, "..", "..", "game_resources"))
+OUT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "game_resources"))
 
 
 def fetch(name):

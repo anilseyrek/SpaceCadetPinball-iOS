@@ -95,7 +95,7 @@ set(SDL2_MIXER_INCLUDE_DIR "")
 # Call after add_executable() to turn the target into an iOS app bundle and
 # embed the game_resources/ folder so SDL_GetBasePath() can find PINBALL.DAT.
 function(scp_configure_ios_bundle target)
-    set(RES_DIR "${CMAKE_CURRENT_LIST_DIR}/game_resources")
+    set(RES_DIR "${CMAKE_SOURCE_DIR}/game_resources")
     file(GLOB GAME_RESOURCE_FILES "${RES_DIR}/*")
     # Drop the resources into the bundle root (iOS bundles are flat, so the
     # app's Resources path == the .app directory that SDL reports as BasePath).
@@ -103,7 +103,7 @@ function(scp_configure_ios_bundle target)
         MACOSX_PACKAGE_LOCATION "Resources")
     target_sources(${target} PRIVATE ${GAME_RESOURCE_FILES})
 
-    set(LAUNCH_SCREEN "${CMAKE_CURRENT_LIST_DIR}/Platform/iOS/LaunchScreen.storyboard")
+    set(LAUNCH_SCREEN "${CMAKE_SOURCE_DIR}/Platform/iOS/LaunchScreen.storyboard")
     set_source_files_properties(${LAUNCH_SCREEN} PROPERTIES
         MACOSX_PACKAGE_LOCATION "Resources")
     target_sources(${target} PRIVATE ${LAUNCH_SCREEN})
@@ -111,7 +111,7 @@ function(scp_configure_ios_bundle target)
     # App icon. The icon is generated from the original game's artwork, so it is
     # not committed; run Platform/iOS/tools/make_icon.sh <image> to create it.
     # Without it the app simply builds with no custom icon.
-    set(ASSET_CATALOG "${CMAKE_CURRENT_LIST_DIR}/Platform/iOS/Assets.xcassets")
+    set(ASSET_CATALOG "${CMAKE_SOURCE_DIR}/Platform/iOS/Assets.xcassets")
     set(APP_ICON_PNG "${ASSET_CATALOG}/AppIcon.appiconset/icon_1024.png")
     if(EXISTS "${APP_ICON_PNG}")
         set_source_files_properties(${ASSET_CATALOG} PROPERTIES
@@ -128,7 +128,7 @@ function(scp_configure_ios_bundle target)
 
     set_target_properties(${target} PROPERTIES
         MACOSX_BUNDLE TRUE
-        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/Platform/iOS/Info.plist.in"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/Platform/iOS/Info.plist.in"
         XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${SCP_BUNDLE_ID}"
         XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"          # iPhone + iPad
     )

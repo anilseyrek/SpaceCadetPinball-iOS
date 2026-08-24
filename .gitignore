@@ -316,3 +316,4 @@ build-ios-device/
 build-macos/
 bin/
 *.log
+*.ipa
