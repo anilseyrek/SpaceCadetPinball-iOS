@@ -180,9 +180,10 @@ xcrun simctl get_app_container booted com.example.spacecadetpinball data # setti
 
 ## Features and Controls
 
-- **Touch Controls**: Left / Right flipper zones on lower playfield, Plunger on upper center, and Touch Nudge on upper left/right corners.
-- **Haptic Feedback**: Subtle cabinet-like haptic feedback for flipper flips, plunger release, and table nudges.
-- **Mobile Menu**: Tap the top-left logo tile to open the mobile menu for game controls, high scores, player count (1–4), sound/music volume sliders, and tilt/touch nudge settings.
+- **Sound & Music**: Full original sound effects (.WAV) and background MIDI music playback powered by the bundled FreePats General MIDI sound set.
+- **Touch Controls**: Full-width plunger zone in the upper table area, left/right flipper zones on the lower table, and optional touch nudge zones.
+- **Haptic Feedback**: Authentic tactile feedback including light crisp transients for flippers, medium transients for plunger release and nudges, and subtle soft micro-feedback on ball bounces and collisions.
+- **Mobile Menu**: Tap the top-left logo tile to open the mobile menu for game controls, high scores, player count (1–4), sound/music volume sliders, tilt/touch nudge toggles, and game exit.
 - **Motion Nudge**: Shove the device to tilt nudge via CoreMotion accelerometer.
 - **Background Starfield**: Procedural deep-space backdrop that dynamically fills various device aspect ratios.
 
