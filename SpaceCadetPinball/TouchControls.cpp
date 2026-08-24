@@ -8,9 +8,10 @@
 
 namespace
 {
-	// Of the table area (below the score strip): the top fraction is the plunger,
+	// Of the table area (below the score strip): the top fraction is the plunger / nudge,
 	// the rest is the flippers. Flippers get the larger share (used far more).
 	constexpr float PlungerFraction = 0.28f;
+	constexpr float NudgeWidthFraction = 0.22f;
 
 	// FingerId -> the binding it is currently holding down.
 	std::unordered_map<SDL_FingerID, GameBindings> ActiveFingers;
@@ -34,6 +35,19 @@ namespace
 		float plungerBottom = boardTop + PlungerFraction * (1.0f - boardTop);
 		if (y < plungerBottom)
 		{
+			if (TouchControls::TouchNudge)
+			{
+				if (x < NudgeWidthFraction)
+				{
+					binding = GameBindings::LeftTableBump;
+					return true;
+				}
+				if (x > 1.0f - NudgeWidthFraction)
+				{
+					binding = GameBindings::RightTableBump;
+					return true;
+				}
+			}
 			binding = GameBindings::Plunger; // upper table: plunger
 			return true;
 		}
@@ -53,6 +67,8 @@ namespace
 			pb::InputDown(gi);
 			if (binding == GameBindings::LeftFlipper || binding == GameBindings::RightFlipper)
 				haptics::Flipper();
+			else if (binding == GameBindings::LeftTableBump || binding == GameBindings::RightTableBump || binding == GameBindings::BottomTableBump)
+				haptics::Nudge();
 		}
 		else
 		{
@@ -66,6 +82,7 @@ namespace
 bool TouchControls::Enabled = true;
 // Zone hints are off by default (toggle from the mobile menu).
 bool TouchControls::ShowOverlay = false;
+bool TouchControls::TouchNudge = true;
 
 void TouchControls::HandleFingerEvent(const SDL_Event* event)
 {
@@ -160,11 +177,23 @@ void TouchControls::RenderOverlay()
 	float plungerBottom = boardTop + PlungerFraction * (1.0f - boardTop);
 
 	const ImU32 plunge = IM_COL32(120, 255, 120, 40);
+	const ImU32 nudgeL = IM_COL32(255, 230, 80, 45);
+	const ImU32 nudgeR = IM_COL32(255, 230, 80, 45);
 	const ImU32 flipL = IM_COL32(80, 160, 255, 40);
 	const ImU32 flipR = IM_COL32(255, 160, 80, 40);
 
-	// Upper table: plunger (full width).
-	rect(boardTop, plungerBottom, 0.0f, 1.0f, plunge);
+	// Upper table: plunger & nudge zones.
+	if (TouchNudge)
+	{
+		rect(boardTop, plungerBottom, 0.0f, NudgeWidthFraction, nudgeL);
+		rect(boardTop, plungerBottom, NudgeWidthFraction, 1.0f - NudgeWidthFraction, plunge);
+		rect(boardTop, plungerBottom, 1.0f - NudgeWidthFraction, 1.0f, nudgeR);
+	}
+	else
+	{
+		rect(boardTop, plungerBottom, 0.0f, 1.0f, plunge);
+	}
+
 	// Lower table: flippers.
 	rect(plungerBottom, 1.0f, 0.0f, 0.5f, flipL);
 	rect(plungerBottom, 1.0f, 0.5f, 1.0f, flipR);

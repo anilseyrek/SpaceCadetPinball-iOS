@@ -264,6 +264,7 @@ struct optionsStruct
 	BoolOption Sounds;
 	BoolOption Music;
 	BoolOption Haptics;
+	BoolOption TouchNudge;
 	BoolOption FullScreen;
 	IntOption Players;
 	IntOption Resolution;

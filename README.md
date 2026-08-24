@@ -178,13 +178,13 @@ xcrun simctl launch --console-pty booted com.example.spacecadetpinball   # stdou
 xcrun simctl get_app_container booted com.example.spacecadetpinball data # settings
 ```
 
-## Known gaps
+## Features and Controls
 
-- **No touch-gesture fallback for nudging.** Tilt nudge needs an accelerometer,
-  so there is no way to nudge on a device without one (or in the Simulator).
-- **No high-score viewer** — the table only appears at game over.
-- **Player count is fixed at 1**; the engine supports 1–4.
-- No language selection, volume sliders, or demo mode in the mobile menu.
+- **Touch Controls**: Left / Right flipper zones on lower playfield, Plunger on upper center, and Touch Nudge on upper left/right corners.
+- **Haptic Feedback**: Subtle cabinet-like haptic feedback for flipper flips, plunger release, and table nudges.
+- **Mobile Menu**: Tap the top-left logo tile to open the mobile menu for game controls, high scores, player count (1–4), sound/music volume sliders, tilt/touch nudge settings, and language selection.
+- **Motion Nudge**: Shove the device to tilt nudge via CoreMotion accelerometer.
+- **Background Starfield**: Procedural deep-space backdrop that dynamically fills various device aspect ratios.
 
 Upstream's original documentation is kept at [README-upstream.md](README-upstream.md).
 
