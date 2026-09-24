@@ -30,7 +30,7 @@ fills the space around the playfield.
 
 ```bash
 brew install cmake
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer   # full Xcode required
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer   # full Xcode required; the app targets iOS 15+
 
 python3 Platform/iOS/tools/extract_assets.py    # fetch game data -> game_resources/
 Platform/iOS/tools/make_icon.sh <image>         # optional: app icon
@@ -52,6 +52,52 @@ expires after 7 days — re-run from Xcode to refresh.
 
 **Pick the `SpaceCadetPinball` scheme**, not `SDL2-static`. Building the latter
 succeeds but installs nothing.
+
+## Keeping it installed (free provisioning)
+
+Builds signed with a free Apple ID stop launching after **7 days**. Instead of
+rebuilding by hand every week, register a background agent that re-signs and
+reinstalls the app for you:
+
+```bash
+Platform/iOS/tools/install-refresh-agent.sh <team-id> <device-udid> <bundle-id>
+# e.g. install-refresh-agent.sh ABCDE12345 00008101-000... com.yourname.spacecadetpinball
+```
+
+- `team-id`: Xcode > Settings > Accounts, or `DEVELOPMENT_TEAM` in the device project
+- `device-udid`: `xcrun devicectl list devices`
+- `bundle-id`: the one your installed copy uses (it must match, or you get a second app)
+
+The agent checks **every 6 hours and at login**, and only acts once the profile is
+**3 days from expiry** (around day 4). It then forces a fresh 7-day profile, rebuilds,
+and upgrades the app in place, so scores and settings are kept. Frequent checks mean it
+retries automatically if the phone is out of reach, and it posts a macOS notification if
+the app is about to expire and still can't be refreshed.
+
+For it to work unattended:
+
+- The **Mac is awake** at some point in the window. Missed checks run on wake.
+- The **iPhone is reachable**. Either leave it on the cable, or enable
+  **Connect via network** for it in Xcode > Window > Devices and Simulators so it
+  refreshes over Wi-Fi on the same network.
+- The **iPhone is unlocked** at the moment of install, because mounting the developer
+  disk image needs it. Otherwise the agent retries on the next check.
+- Your **Apple ID session in Xcode** is valid. If signing fails, the notification tells
+  you to sign in again under Settings > Accounts.
+
+Force a refresh now, or remove the agent:
+
+```bash
+SCP_DEV_TEAM=... SCP_DEVICE=... SCP_BUNDLE_ID=... SCP_FORCE=1 Platform/iOS/tools/refresh-device.sh
+Platform/iOS/tools/install-refresh-agent.sh --uninstall
+```
+
+Logs: `~/Library/Logs/SpaceCadetPinball-refresh.log` (one line per step) and
+`SpaceCadetPinball-refresh-build.log` (the last build).
+
+Why the profile is deleted first: Xcode reuses a cached profile while it's still
+valid, so rebuilding on day 4 would re-embed the *same* profile and the app would
+still expire on day 7. Removing it makes signing mint a fresh one.
 
 ## Game data
 

@@ -9,7 +9,7 @@
 #
 #   cmake -S . -B build-ios -G Xcode \
 #         -DCMAKE_SYSTEM_NAME=iOS \
-#         -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+#         -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
 #         -DCMAKE_XCODE_ATTRIBUTE_ONLY_ACTIVE_ARCH=NO
 #
 # NOTE: The SDL / SDL_mixer FetchContent wiring below targets known-good
