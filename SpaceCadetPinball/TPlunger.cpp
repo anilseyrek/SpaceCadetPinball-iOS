@@ -10,6 +10,7 @@
 #include "TBall.h"
 #include "timer.h"
 #include "TPinballTable.h"
+#include "TDemo.h"
 
 TPlunger::TPlunger(TPinballTable* table, int groupIndex) : TCollisionComponent(table, groupIndex, true)
 {
@@ -89,6 +90,16 @@ int TPlunger::Message(MessageCode code, float value)
 				PinballTable->MultiballCount++;
 				PinballTable->BallInDrainFlag = 0;
 				pb::tilt_no_more();
+
+				if (PinballTable->Demo && PinballTable->Demo->ActiveFlag)
+				{
+					if (!PinballTable->Demo->PlungerFlag)
+					{
+						PinballTable->Message(MessageCode::PlungerInputPressed, 0);
+						float time = RandFloat() * 0.5f + 1.8f;
+						PinballTable->Demo->PlungerFlag = timer::set(time, PinballTable->Demo, TDemo::PlungerRelease);
+					}
+				}
 			}
 			break;
 		}
@@ -133,7 +144,7 @@ int TPlunger::Message(MessageCode code, float value)
 			PullbackTimer_ = 0;
 			loader::play_sound(SoundIndexP2, this, "TPlunger3");
 			SpriteSet(0);
-			timer::set(PullbackDelay, this, ReleasedTimer);
+			timer::set(0.08f, this, ReleasedTimer);
 		}
 		break;
 	case MessageCode::Reset:

@@ -3,6 +3,7 @@
 
 #include "TBall.h"
 #include "TFlipperEdge.h"
+#include "Haptics.h"
 
 
 void RectF::Merge(RectF aabb)
@@ -274,6 +275,12 @@ float maths::basic_collision(TBall* ball, vector2* nextPosition, vector2* direct
 	// Apply rebound to ball speed
 	float reboundSpeed = reboundProj * ball->Speed;
 	ball->Speed -= (1.0f - elasticity) * reboundSpeed;
+
+	if (reboundSpeed >= 0.3f)
+	{
+		float intensity = std::min(1.0f, reboundSpeed / 10.0f);
+		haptics::BallBounce(intensity);
+	}
 
 	if (reboundSpeed >= threshold)
 	{

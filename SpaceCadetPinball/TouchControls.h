@@ -24,6 +24,9 @@ public:
 	// Draw translucent on-screen zone hints (helps first-time players).
 	static bool ShowOverlay;
 
+	// Touch nudge zones in the upper band.
+	static bool TouchNudge;
+
 	// Handle SDL_FINGERDOWN / SDL_FINGERMOTION / SDL_FINGERUP.
 	static void HandleFingerEvent(const SDL_Event* event);
 

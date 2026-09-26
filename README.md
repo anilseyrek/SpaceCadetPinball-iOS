@@ -129,6 +129,7 @@ input, which is why the port is small and stays mergeable with upstream.
 | --- | --- |
 | `SpaceCadetPinball/TouchControls.{h,cpp}` | Touch zones → `pb::InputDown/Up` |
 | `SpaceCadetPinball/Background.{h,cpp}` | Procedural starfield, planets, edge dissolves |
+| `Platform/iOS/Haptics.{h,mm}` | Native iOS haptic feedback for flippers, plunger, nudge |
 | `CMakeModules/iOS.cmake` | SDL2 + SDL2_mixer via FetchContent, `.app` packaging, signing |
 | `Platform/iOS/` | `Info.plist.in`, launch screen, icon catalog, build + asset scripts |
 
@@ -223,14 +224,14 @@ xcrun simctl launch --console-pty booted com.example.spacecadetpinball   # stdou
 xcrun simctl get_app_container booted com.example.spacecadetpinball data # settings
 ```
 
-## Known gaps
+## Features and Controls
 
-- **No touch-gesture fallback for nudging.** Tilt nudge needs an accelerometer,
-  so there is no way to nudge on a device without one (or in the Simulator).
-- **No high-score viewer** — the table only appears at game over.
-- **Player count is fixed at 1**; the engine supports 1–4.
-- **MIDI music is silent** — SDL2_mixer builds with Timidity but no instrument set.
-- No language selection, volume sliders, or demo mode in the mobile menu.
+- **Sound & Music**: Full original sound effects (.WAV) and background MIDI music playback powered by the bundled FreePats General MIDI sound set.
+- **Touch Controls**: Full-width plunger zone in the upper table area, left/right flipper zones on the lower table, and optional touch nudge zones.
+- **Haptic Feedback**: Authentic tactile feedback including light crisp transients for flippers, medium transients for plunger release and nudges, and subtle soft micro-feedback on ball bounces and collisions.
+- **Mobile Menu**: Tap the top-left logo tile to open the mobile menu for game controls, high scores, player count (1–4), sound/music volume sliders, tilt/touch nudge toggles, and game exit.
+- **Motion Nudge**: Shove the device to tilt nudge via CoreMotion accelerometer.
+- **Background Starfield**: Procedural deep-space backdrop that dynamically fills various device aspect ratios.
 
 Upstream's original documentation is kept at [README-upstream.md](README-upstream.md).
 
@@ -246,5 +247,6 @@ yourself, for your own use.
 - Engine: [k4zmu2a/SpaceCadetPinball](https://github.com/k4zmu2a/SpaceCadetPinball) (MIT), by Andrey Muzychenko
 - Original game: Cinematronics and Maxis, published by Microsoft
 - [SDL2](https://libsdl.org) (zlib) and [Dear ImGui](https://github.com/ocornut/imgui) (MIT)
+- MIDI Instruments: [FreePats](http://freepats.zenvoid.org/) General MIDI sound set (GPLv2 with exception)
 
 Non-commercial hobby project. Not affiliated with Microsoft.

@@ -214,6 +214,14 @@ if(WIN32)
     list(APPEND SOURCE_FILES SpaceCadetPinball/SpaceCadetPinball.rc)
 endif(WIN32)
 
+if(SCP_IOS)
+    include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Platform/iOS")
+    list(APPEND SOURCE_FILES
+        Platform/iOS/Haptics.h
+        Platform/iOS/Haptics.mm
+    )
+endif()
+
 add_executable(SpaceCadetPinball ${SOURCE_FILES})
 
 # Skip pch on foreign code
@@ -228,6 +236,13 @@ set_source_files_properties(
         SpaceCadetPinball/imgui_impl_sdlrenderer.cpp
         PROPERTIES SKIP_PRECOMPILE_HEADERS 1
 )
+
+if(SCP_IOS)
+    set_source_files_properties(
+        Platform/iOS/Haptics.mm
+        PROPERTIES SKIP_PRECOMPILE_HEADERS 1
+    )
+endif()
 
 if(${CMAKE_VERSION} VERSION_GREATER "3.16.0" OR ${CMAKE_VERSION} VERSION_EQUAL "3.16.0")
     target_precompile_headers(SpaceCadetPinball

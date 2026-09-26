@@ -44,7 +44,7 @@ cmake --build "$BUILD_DIR" --config "$CONFIG" -- -sdk "$SYSROOT"
 
 echo ""
 echo ">> Done. App bundle:"
-find "$BUILD_DIR" -name "SpaceCadetPinball.app" -maxdepth 4 -print
+find "$REPO_ROOT/bin/$CONFIG" "$BUILD_DIR" -name "SpaceCadetPinball.app" -maxdepth 4 -print 2>/dev/null | head -1
 echo ""
 echo "To run in the Simulator:"
 echo "  xcrun simctl boot 'iPhone 15' 2>/dev/null || true"

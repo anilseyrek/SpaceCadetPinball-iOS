@@ -3,6 +3,7 @@
 
 #include "options.h"
 #include "pb.h"
+#include "Haptics.h"
 
 namespace
 {
@@ -176,6 +177,7 @@ void MotionNudge::Update(float elapsedMs)
 	}
 
 	SendInput(bump, true);
+	haptics::Nudge();
 	HeldBump = bump;
 	Holding = true;
 	HoldMsLeft = HoldMs;

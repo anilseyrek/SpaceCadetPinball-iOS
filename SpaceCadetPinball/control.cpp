@@ -30,6 +30,8 @@
 #include "TWall.h"
 #include "TTextBox.h"
 #include "translations.h"
+#include "timer.h"
+#include "TDemo.h"
 
 int control_bump_scores1[] = {500, 1000, 1500, 2000};
 int control_roll_scores1[] = {2000};
@@ -1126,6 +1128,18 @@ void control::UnstuckBall(TBall& ball, int dt)
 			ball.Disable();
 			TableG->MultiballCount--;
 			plunger->Message(MessageCode::PlungerRelaunchBall, 0);
+		}
+	}
+	else if (CheckBallInControlBounds(ball, *plunger))
+	{
+		if (TableG->Demo && TableG->Demo->ActiveFlag)
+		{
+			if (!TableG->Demo->PlungerFlag && !plunger->PullbackStartedFlag)
+			{
+				TableG->Message(MessageCode::PlungerInputPressed, 0);
+				float time = RandFloat() * 0.5f + 1.8f;
+				TableG->Demo->PlungerFlag = timer::set(time, TableG->Demo, TDemo::PlungerRelease);
+			}
 		}
 	}
 }

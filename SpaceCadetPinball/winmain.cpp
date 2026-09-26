@@ -14,6 +14,7 @@
 #include "TouchControls.h"
 #include "MotionNudge.h"
 #include "Background.h"
+#include "Haptics.h"
 
 constexpr const char* winmain::Version;
 
@@ -243,6 +244,10 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 		if (!midi::music_init(mixOpened, Options.MusicVolume))
 			Options.Music = false;
 
+		haptics::Init();
+		haptics::SetEnabled(Options.Haptics);
+		TouchControls::TouchNudge = Options.TouchNudge;
+
 		if (pb::init())
 		{
 			std::string message = "The .dat file is missing.\n"
@@ -314,6 +319,7 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 
 	Background::Destroy();
 	MotionNudge::Shutdown();
+	haptics::Shutdown();
 	SDL_free(basePath);
 	SDL_free(prefPath);
 	SDL_DestroyRenderer(renderer);
@@ -966,6 +972,13 @@ int winmain::event_handler(const SDL_Event* event)
 		// normal shutdown path never runs. Flush settings/high scores here.
 		TouchControls::ReleaseAll();
 		options::SaveToDisk();
+		Sound::Deactivate();
+		midi::music_stop();
+		break;
+	case SDL_APP_DIDENTERFOREGROUND:
+		Sound::Activate();
+		if (Options.Music && !single_step)
+			midi::music_play();
 		break;
 	case SDL_KEYUP:
 		pb::InputUp({InputTypes::Keyboard, event->key.keysym.sym});
@@ -1467,8 +1480,9 @@ void winmain::RenderMobileMenu()
 	ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
 	if (ImGui::BeginPopup("MobileMenuPopup"))
 	{
-		ImGui::SetWindowFontScale(1.6f);
-		const ImVec2 btn{360, 50};
+		ImGui::SetWindowFontScale(1.4f);
+		const ImVec2 btn{340, 44};
+
 		if (ImGui::Button("New Game", btn))
 		{
 			new_game();
@@ -1480,22 +1494,91 @@ void winmain::RenderMobileMenu()
 			pb::launch_ball();
 			ImGui::CloseCurrentPopup();
 		}
-		if (ImGui::Button("Pause / Resume", btn))
+		if (ImGui::Button(single_step ? "Resume Game" : "Pause Game", btn))
 		{
 			pause();
 			ImGui::CloseCurrentPopup();
 		}
+		if (ImGui::Button("High Scores", btn))
+		{
+			pause(false);
+			pb::high_scores();
+			ImGui::CloseCurrentPopup();
+		}
+		if (ImGui::Button(DemoActive ? "Demo Mode: On" : "Demo Mode: Off", btn))
+		{
+			end_pause();
+			pb::toggle_demo();
+			ImGui::CloseCurrentPopup();
+		}
+
+		char playersBuf[64];
+		snprintf(playersBuf, sizeof(playersBuf), "Players: %d", Options.Players.V);
+		if (ImGui::Button(playersBuf, btn))
+		{
+			int nextPlayers = (Options.Players % 4) + 1;
+			switch (nextPlayers)
+			{
+			case 1: options::toggle(Menu1::OnePlayer); break;
+			case 2: options::toggle(Menu1::TwoPlayers); break;
+			case 3: options::toggle(Menu1::ThreePlayers); break;
+			case 4: options::toggle(Menu1::FourPlayers); break;
+			}
+			new_game();
+		}
+
+		ImGui::Separator();
+
 		if (ImGui::Button(Options.Sounds ? "Sound: On" : "Sound: Off", btn))
 			options::toggle(Menu1::Sounds);
+		if (Options.Sounds)
+		{
+			ImGui::TextUnformatted("Sound Volume");
+			if (ImGui::SliderInt("##MobileSoundVol", &Options.SoundVolume.V, options::MinVolume, options::MaxVolume, "%d", ImGuiSliderFlags_AlwaysClamp))
+				Sound::SetVolume(Options.SoundVolume);
+		}
+
 		if (ImGui::Button(Options.Music ? "Music: On" : "Music: Off", btn))
 			options::toggle(Menu1::Music);
-		if (ImGui::Button(TouchControls::ShowOverlay ? "Hide Control Hints" : "Show Control Hints", btn))
-			TouchControls::ShowOverlay ^= true;
+		if (Options.Music)
+		{
+			ImGui::TextUnformatted("Music Volume");
+			if (ImGui::SliderInt("##MobileMusicVol", &Options.MusicVolume.V, options::MinVolume, options::MaxVolume, "%d", ImGuiSliderFlags_AlwaysClamp))
+				midi::SetVolume(Options.MusicVolume);
+		}
+
+#if SCP_PLATFORM_IOS
+		if (ImGui::Button(Options.Haptics ? "Haptics: On" : "Haptics: Off", btn))
+		{
+			Options.Haptics ^= true;
+			haptics::SetEnabled(Options.Haptics);
+		}
+#endif
+
 		if (MotionNudge::Available())
 		{
 			if (ImGui::Button(MotionNudge::Enabled ? "Tilt Nudge: On" : "Tilt Nudge: Off", btn))
 				MotionNudge::Enabled ^= true;
 		}
+
+		if (ImGui::Button(TouchControls::TouchNudge ? "Touch Nudge: On" : "Touch Nudge: Off", btn))
+		{
+			TouchControls::TouchNudge ^= true;
+			Options.TouchNudge = TouchControls::TouchNudge;
+		}
+
+		if (ImGui::Button(TouchControls::ShowOverlay ? "Hide Control Hints" : "Show Control Hints", btn))
+			TouchControls::ShowOverlay ^= true;
+
+		ImGui::Separator();
+
+		if (ImGui::Button("Exit Game", btn))
+		{
+			SDL_Event event{SDL_QUIT};
+			SDL_PushEvent(&event);
+			ImGui::CloseCurrentPopup();
+		}
+
 		ImGui::EndPopup();
 	}
 }

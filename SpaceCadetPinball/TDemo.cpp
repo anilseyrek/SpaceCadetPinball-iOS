@@ -85,7 +85,10 @@ int TDemo::Message(MessageCode code, float value)
 		if (FlipRightFlag)
 			UnFlipRight(0, this);
 		if (PlungerFlag)
+		{
+			timer::kill(PlungerFlag);
 			PlungerRelease(0, this);
+		}
 		break;
 	default:
 		break;
